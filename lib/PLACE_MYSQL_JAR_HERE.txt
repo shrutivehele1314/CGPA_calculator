@@ -1,0 +1,11 @@
+Place the MySQL Connector/J JAR file in this directory.
+
+Download from: https://dev.mysql.com/downloads/connector/j/
+  - Select "Platform Independent"
+  - Download the ZIP archive
+  - Extract and copy "mysql-connector-j-X.X.X.jar" to this lib/ folder
+
+Alternatively, if you use Maven (pom.xml), the dependency is downloaded automatically:
+  mvn clean package
+
+The JAR is required for JDBC connectivity to MySQL.

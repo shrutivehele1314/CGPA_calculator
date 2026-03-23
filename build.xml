@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  build.xml — Ant build script for CGPA Calculator
+  Usage:
+    ant compile    — compile all sources
+    ant jar        — create runnable JAR (requires lib/mysql-connector-j-*.jar)
+    ant run        — compile and run the application
+    ant clean      — remove generated files
+    ant zip        — create CGPA_Calculator_Project.zip
+-->
+<project name="CGPA-Calculator" default="jar" basedir=".">
+
+    <!-- Properties -->
+    <property name="src.dir"     value="src"/>
+    <property name="bin.dir"     value="bin"/>
+    <property name="lib.dir"     value="lib"/>
+    <property name="dist.dir"    value="dist"/>
+    <property name="jar.name"    value="${dist.dir}/cgpa-calculator.jar"/>
+    <property name="main.class"  value="com.cgpa.Main"/>
+    <property name="zip.name"    value="CGPA_Calculator_Project.zip"/>
+
+    <!-- Classpath -->
+    <path id="compile.classpath">
+        <fileset dir="${lib.dir}" includes="*.jar"/>
+    </path>
+
+    <!-- ================================================ -->
+    <target name="clean" description="Remove build artefacts">
+        <delete dir="${bin.dir}"/>
+        <delete dir="${dist.dir}"/>
+        <delete file="${zip.name}"/>
+    </target>
+
+    <!-- ================================================ -->
+    <target name="init">
+        <mkdir dir="${bin.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+    </target>
+
+    <!-- ================================================ -->
+    <target name="compile" depends="init" description="Compile Java sources">
+        <javac srcdir="${src.dir}"
+               destdir="${bin.dir}"
+               includeantruntime="false"
+               encoding="UTF-8"
+               release="11">
+            <classpath refid="compile.classpath"/>
+        </javac>
+        <echo message="Compilation complete."/>
+    </target>
+
+    <!-- ================================================ -->
+    <target name="jar" depends="compile" description="Build runnable fat-jar">
+        <jar destfile="${jar.name}" filesetmanifest="mergewithoutmain">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}"/>
+                <attribute name="Class-Path" value="."/>
+            </manifest>
+            <!-- Application classes -->
+            <fileset dir="${bin.dir}"/>
+            <!-- MySQL driver classes unpacked into the jar -->
+            <zipfileset excludes="META-INF/*.SF META-INF/*.DSA META-INF/*.RSA">
+                <fileset dir="${lib.dir}" includes="*.jar">
+                    <type type="file"/>
+                </fileset>
+            </zipfileset>
+        </jar>
+        <echo message="JAR created: ${jar.name}"/>
+    </target>
+
+    <!-- ================================================ -->
+    <target name="run" depends="compile" description="Run the application">
+        <java classname="${main.class}" fork="true">
+            <classpath>
+                <pathelement path="${bin.dir}"/>
+                <fileset dir="${lib.dir}" includes="*.jar"/>
+            </classpath>
+        </java>
+    </target>
+
+    <!-- ================================================ -->
+    <target name="zip" depends="jar" description="Create project zip archive">
+        <zip destfile="${zip.name}">
+            <zipfileset dir="." prefix="CGPA_Calculator">
+                <include name="src/**/*.java"/>
+                <include name="sql/**/*.sql"/>
+                <include name="lib/**/*.jar"/>
+                <include name="dist/**/*.jar"/>
+                <include name="${bin.dir}/**/*.class"/>
+                <include name="pom.xml"/>
+                <include name="build.xml"/>
+                <include name="README.md"/>
+            </zipfileset>
+        </zip>
+        <echo message="Project zipped: ${zip.name}"/>
+    </target>
+
+</project>
